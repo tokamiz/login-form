@@ -8,15 +8,21 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
 
   void validateAndLogin() {
+    String message = 'Login erfolgreich!';
+
     if (emailController.text.isEmpty || passwordController.text.isEmpty) {
-      print('Die Felder "E-Mail" und "Passwort" dürfen nicht leer sein!');
-    } else {
-      print('Formular ist gültig!');
+      message = 'Die Felder "E-Mail" und "Passwort" dürfen nicht leer sein!';
+    } else if (!emailController.text.contains('@')) {
+      message = 'E-Mail muss ein @ enthalten';
     }
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -27,49 +33,55 @@ class _LoginScreenState extends State<LoginScreen> {
         title: Text('Login'),
       ),
       body: Center(
-        child: SizedBox.expand(
+        child: SizedBox(
+          width: 800,
           child: Form(
-            child: Column(
-              children: [
-                TextFormField(
-                  controller: emailController,
-                  decoration: InputDecoration(
-                    hintText: 'deine@email.com',
-                    labelText: 'E-Mail',
-                    prefixIcon: Icon(Icons.email),
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.blueGrey, width: 2),
+            key: _formKey,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: emailController,
+                    decoration: InputDecoration(
+                      hintText: 'deine@email.com',
+                      labelText: 'E-Mail',
+                      prefixIcon: Icon(Icons.email),
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(
+                          color: Colors.blueGrey,
+                          width: 2,
+                        ),
+                      ),
                     ),
+                    keyboardType: TextInputType.emailAddress,
                   ),
-                  validator: (value) {
-                    if (!(value ?? '').contains('@')) {
-                      return 'E-Mail muss ein @ enthalten';
-                    }
-                    return null;
-                  },
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                TextFormField(
-                  controller: passwordController,
-                  decoration: InputDecoration(
-                    hintText: 'Dein Passwort',
-                    labelText: 'Password',
-                    prefixIcon: Icon(Icons.lock),
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.blueGrey, width: 2),
+                  SizedBox(height: 16),
+                  TextFormField(
+                    controller: passwordController,
+                    decoration: InputDecoration(
+                      hintText: 'Dein Passwort',
+                      labelText: 'Password',
+                      prefixIcon: Icon(Icons.lock),
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(
+                          color: Colors.blueGrey,
+                          width: 2,
+                        ),
+                      ),
                     ),
+                    obscureText: true,
                   ),
-                  obscureText: true,
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    print('Email: ' + emailController.text);
-                    print('Passwort: ' + passwordController.text);
-                    validateAndLogin();
-                  },
-                  child: Text('Anmelden'),
-                ),
-              ],
+                  ElevatedButton(
+                    onPressed: () {
+                      print('Email: ' + emailController.text);
+                      print('Passwort: ' + passwordController.text);
+                      validateAndLogin();
+                    },
+                    child: Text('Anmelden'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
