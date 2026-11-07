@@ -8,9 +8,9 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
+  bool isPasswordVisible = false;
 
   void validateAndLogin() {
     String message = 'Login erfolgreich!';
@@ -19,6 +19,11 @@ class _LoginScreenState extends State<LoginScreen> {
       message = 'Die Felder "E-Mail" und "Passwort" dürfen nicht leer sein!';
     } else if (!emailController.text.contains('@')) {
       message = 'E-Mail muss ein @ enthalten';
+    } else {
+      print('Email: ${emailController.text}');
+      print('Passwort: ${passwordController.text}');
+      emailController.clear();
+      passwordController.clear();
     }
 
     ScaffoldMessenger.of(context)
@@ -34,54 +39,79 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       body: Center(
         child: SizedBox(
-          width: 800,
-          child: Form(
-            key: _formKey,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  TextFormField(
-                    controller: emailController,
-                    decoration: InputDecoration(
-                      hintText: 'deine@email.com',
-                      labelText: 'E-Mail',
-                      prefixIcon: Icon(Icons.email),
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color: Colors.blueGrey,
-                          width: 2,
-                        ),
-                      ),
+          width: 400,
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                TextField(
+                  controller: emailController,
+                  decoration: InputDecoration(
+                    hintText: 'deine@email.com',
+                    labelText: 'E-Mail',
+                    prefixIcon: Icon(Icons.email),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.blueGrey, width: 2),
                     ),
-                    keyboardType: TextInputType.emailAddress,
                   ),
-                  SizedBox(height: 16),
-                  TextFormField(
-                    controller: passwordController,
-                    decoration: InputDecoration(
-                      hintText: 'Dein Passwort',
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock),
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color: Colors.blueGrey,
-                          width: 2,
-                        ),
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                SizedBox(height: 16),
+                TextField(
+                  controller: passwordController,
+                  decoration: InputDecoration(
+                    hintText: 'Dein Passwort',
+                    labelText: 'Passwort',
+                    prefixIcon: Icon(Icons.lock),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        isPasswordVisible
+                            ? Icons.visibility_off
+                            : Icons.visibility,
                       ),
+                      onPressed: () {
+                        setState(() {
+                          isPasswordVisible = !isPasswordVisible;
+                        });
+                      },
                     ),
-                    obscureText: true,
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.blueGrey, width: 2),
+                    ),
                   ),
-                  ElevatedButton(
+                  obscureText: !isPasswordVisible,
+                ),
+                SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
                     onPressed: () {
-                      print('Email: ' + emailController.text);
-                      print('Passwort: ' + passwordController.text);
                       validateAndLogin();
                     },
                     child: Text('Anmelden'),
                   ),
-                ],
-              ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      child: Text('Passwort vergessen?'),
+                      onPressed: () => print('Password vergessen'),
+                    ),
+                  ],
+                ),
+                Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('Noch kein Konto?'),
+                    TextButton(
+                      child: Text('Registrieren'),
+                      onPressed: () => print('Registrieren'),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
